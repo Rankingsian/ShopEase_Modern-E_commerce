@@ -1,0 +1,629 @@
+{% extends "base.html" %}
+
+{% block title %}Product Detail - ShopEase{% endblock %}
+
+{% block content %}
+<div class="bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ url_for('views.home') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                        <i class="fas fa-home mr-2"></i>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                        <a href="{{ url_for('views.products') }}" class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2">Products</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                        <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Wireless Headphones Pro</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Product Detail -->
+        <div class="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start" x-data="productDetail()">
+            <!-- Image Gallery -->
+            <div class="flex flex-col-reverse">
+                <!-- Image Selector -->
+                <div class="hidden mt-6 w-full max-w-2xl mx-auto sm:block lg:max-w-none">
+                    <div class="grid grid-cols-4 gap-6">
+                        <button @click="currentImage = 0" 
+                                :class="currentImage === 0 ? 'ring-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative h-24 bg-white rounded-md flex items-center justify-center text-sm font-medium uppercase text-gray-900 cursor-pointer hover:bg-gray-50 focus:outline-none">
+                            <span class="absolute inset-0 rounded-md overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                                     alt="" class="w-full h-full object-center object-cover">
+                            </span>
+                        </button>
+                        <button @click="currentImage = 1" 
+                                :class="currentImage === 1 ? 'ring-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative h-24 bg-white rounded-md flex items-center justify-center text-sm font-medium uppercase text-gray-900 cursor-pointer hover:bg-gray-50 focus:outline-none">
+                            <span class="absolute inset-0 rounded-md overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                                     alt="" class="w-full h-full object-center object-cover">
+                            </span>
+                        </button>
+                        <button @click="currentImage = 2" 
+                                :class="currentImage === 2 ? 'ring-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative h-24 bg-white rounded-md flex items-center justify-center text-sm font-medium uppercase text-gray-900 cursor-pointer hover:bg-gray-50 focus:outline-none">
+                            <span class="absolute inset-0 rounded-md overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1545127398-14699f92334b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                                     alt="" class="w-full h-full object-center object-cover">
+                            </span>
+                        </button>
+                        <button @click="currentImage = 3" 
+                                :class="currentImage === 3 ? 'ring-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative h-24 bg-white rounded-md flex items-center justify-center text-sm font-medium uppercase text-gray-900 cursor-pointer hover:bg-gray-50 focus:outline-none">
+                            <span class="absolute inset-0 rounded-md overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                                     alt="" class="w-full h-full object-center object-cover">
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Image -->
+                <div class="w-full aspect-w-1 aspect-h-1">
+                    <div class="relative w-full h-96 sm:h-[500px] bg-gray-200 rounded-lg overflow-hidden">
+                        <img x-show="currentImage === 0" 
+                             src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Product image" class="w-full h-full object-center object-cover">
+                        <img x-show="currentImage === 1" 
+                             src="https://images.unsplash.com/photo-1484704849700-f032a568e944?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Product image" class="w-full h-full object-center object-cover" style="display: none;">
+                        <img x-show="currentImage === 2" 
+                             src="https://images.unsplash.com/photo-1545127398-14699f92334b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Product image" class="w-full h-full object-center object-cover" style="display: none;">
+                        <img x-show="currentImage === 3" 
+                             src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Product image" class="w-full h-full object-center object-cover" style="display: none;">
+                        
+                        <!-- Wishlist Button -->
+                        <button class="absolute top-4 right-4 bg-white rounded-full p-3 shadow-md hover:bg-gray-100">
+                            <i class="far fa-heart text-gray-600 text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
+                <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">Wireless Headphones Pro</h1>
+                
+                <div class="mt-3">
+                    <h2 class="sr-only">Product information</h2>
+                    <div class="flex items-center">
+                        <p class="text-3xl text-gray-900 font-bold">$99.99</p>
+                        <span class="ml-3 text-xl text-gray-500 line-through">$129.99</span>
+                        <span class="ml-3 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            Save 23%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="mt-3">
+                    <h3 class="sr-only">Reviews</h3>
+                    <div class="flex items-center">
+                        <div class="flex items-center">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star-half-alt text-yellow-400"></i>
+                        </div>
+                        <p class="ml-2 text-sm text-gray-900">4.5 out of 5 stars</p>
+                        <a href="#reviews" class="ml-3 text-sm font-medium text-indigo-600 hover:text-indigo-500">See all 24 reviews</a>
+                    </div>
+                </div>
+
+                <!-- Brand & Availability -->
+                <div class="mt-6 space-y-2">
+                    <p class="text-sm text-gray-600">
+                        <span class="font-medium">Brand:</span> AudioTech
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        <span class="font-medium">SKU:</span> WHP-PRO-001
+                    </p>
+                    <div class="flex items-center">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            <i class="fas fa-check-circle mr-2"></i> In Stock
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-medium text-gray-900">Description</h3>
+                    <div class="mt-4 prose prose-sm text-gray-500">
+                        <p>Experience premium sound quality with our Wireless Headphones Pro. Featuring advanced noise cancellation technology, 30-hour battery life, and comfortable over-ear design. Perfect for music lovers, travelers, and professionals.</p>
+                        <ul class="mt-4 space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Active Noise Cancellation (ANC)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>30-hour battery life</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Bluetooth 5.0 connectivity</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Comfortable memory foam ear cushions</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Foldable design with carrying case</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Color Selection -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-medium text-gray-900">Color</h3>
+                    <div class="flex items-center space-x-3 mt-4">
+                        <button @click="selectedColor = 'black'" 
+                                :class="selectedColor === 'black' ? 'ring-2 ring-offset-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative w-10 h-10 rounded-full bg-black focus:outline-none">
+                            <span class="sr-only">Black</span>
+                        </button>
+                        <button @click="selectedColor = 'white'" 
+                                :class="selectedColor === 'white' ? 'ring-2 ring-offset-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative w-10 h-10 rounded-full bg-white focus:outline-none">
+                            <span class="sr-only">White</span>
+                        </button>
+                        <button @click="selectedColor = 'blue'" 
+                                :class="selectedColor === 'blue' ? 'ring-2 ring-offset-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative w-10 h-10 rounded-full bg-blue-600 focus:outline-none">
+                            <span class="sr-only">Blue</span>
+                        </button>
+                        <button @click="selectedColor = 'red'" 
+                                :class="selectedColor === 'red' ? 'ring-2 ring-offset-2 ring-indigo-500' : 'ring-1 ring-gray-300'"
+                                class="relative w-10 h-10 rounded-full bg-red-600 focus:outline-none">
+                            <span class="sr-only">Red</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-medium text-gray-900">Quantity</h3>
+                    <div class="flex items-center mt-4 space-x-3">
+                        <button @click="quantity > 1 ? quantity-- : quantity" 
+                                class="w-10 h-10 rounded-md border border-gray-300 flex items-center justify-center hover:bg-gray-50">
+                            <i class="fas fa-minus text-sm"></i>
+                        </button>
+                        <input type="number" 
+                               x-model="quantity" 
+                               min="1" 
+                               class="w-20 h-10 text-center border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                        <button @click="quantity++" 
+                                class="w-10 h-10 rounded-md border border-gray-300 flex items-center justify-center hover:bg-gray-50">
+                            <i class="fas fa-plus text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add to Cart -->
+                <div class="mt-8 flex space-x-4">
+                    <button type="button" 
+                            @click="addToCart()"
+                            class="flex-1 bg-indigo-600 border border-transparent rounded-md py-3 px-8 flex items-center justify-center text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="fas fa-shopping-cart mr-2"></i>
+                        Add to Cart
+                    </button>
+                    <button type="button" 
+                            class="flex-1 bg-white border border-gray-300 rounded-md py-3 px-8 flex items-center justify-center text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Buy Now
+                    </button>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="mt-8 border-t border-gray-200 pt-8">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                        <div class="flex items-start">
+                            <i class="fas fa-truck text-indigo-600 text-2xl"></i>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-gray-900">Free Shipping</h4>
+                                <p class="mt-1 text-sm text-gray-500">On orders over $50</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-undo text-indigo-600 text-2xl"></i>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-gray-900">Easy Returns</h4>
+                                <p class="mt-1 text-sm text-gray-500">30-day return policy</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-shield-alt text-indigo-600 text-2xl"></i>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-gray-900">Warranty</h4>
+                                <p class="mt-1 text-sm text-gray-500">1-year manufacturer warranty</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details Tabs -->
+        <div class="mt-16" x-data="{ activeTab: 'specifications' }">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8">
+                    <button @click="activeTab = 'specifications'" 
+                            :class="activeTab === 'specifications' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                            class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        Specifications
+                    </button>
+                    <button @click="activeTab = 'shipping'" 
+                            :class="activeTab === 'shipping' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                            class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        Shipping & Returns
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Specifications Tab -->
+            <div x-show="activeTab === 'specifications'" class="mt-8">
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-900 mb-4">Technical Specifications</h3>
+                        <dl class="space-y-3">
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Driver Size</dt>
+                                <dd class="text-sm font-medium text-gray-900">40mm</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Frequency Response</dt>
+                                <dd class="text-sm font-medium text-gray-900">20Hz - 20kHz</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Impedance</dt>
+                                <dd class="text-sm font-medium text-gray-900">32 Ohm</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Bluetooth Version</dt>
+                                <dd class="text-sm font-medium text-gray-900">5.0</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Battery Life</dt>
+                                <dd class="text-sm font-medium text-gray-900">30 hours</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Charging Time</dt>
+                                <dd class="text-sm font-medium text-gray-900">2 hours</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-900 mb-4">Physical Specifications</h3>
+                        <dl class="space-y-3">
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Weight</dt>
+                                <dd class="text-sm font-medium text-gray-900">250g</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Dimensions</dt>
+                                <dd class="text-sm font-medium text-gray-900">7.5 x 6.5 x 3.5 inches</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Cable Length</dt>
+                                <dd class="text-sm font-medium text-gray-900">1.2m</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Connector</dt>
+                                <dd class="text-sm font-medium text-gray-900">3.5mm Jack, USB-C</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-gray-500">Microphone</dt>
+                                <dd class="text-sm font-medium text-gray-900">Built-in</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Tab -->
+            <div x-show="activeTab === 'shipping'" class="mt-8" style="display: none;">
+                <div class="prose prose-sm max-w-none text-gray-500">
+                    <h3 class="text-lg font-medium text-gray-900">Shipping Information</h3>
+                    <p class="mt-4">We offer free standard shipping on all orders over $50. Orders are typically processed within 1-2 business days and delivered within 5-7 business days.</p>
+                    
+                    <h4 class="mt-6 text-base font-medium text-gray-900">Shipping Options:</h4>
+                    <ul class="mt-2">
+                        <li>Standard Shipping (5-7 business days) - Free on orders over $50</li>
+                        <li>Express Shipping (2-3 business days) - $15.00</li>
+                        <li>Overnight Shipping (1 business day) - $30.00</li>
+                    </ul>
+
+                    <h3 class="mt-8 text-lg font-medium text-gray-900">Return Policy</h3>
+                    <p class="mt-4">We accept returns within 30 days of purchase. Items must be in original condition with all packaging and accessories included.</p>
+                    
+                    <h4 class="mt-6 text-base font-medium text-gray-900">Return Process:</h4>
+                    <ol class="mt-2">
+                        <li>Contact our customer service team to initiate a return</li>
+                        <li>Pack the item securely in its original packaging</li>
+                        <li>Ship the item back using the provided return label</li>
+                        <li>Refund will be processed within 5-7 business days of receiving the return</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Reviews -->
+        <div id="reviews" class="mt-16">
+            <h2 class="text-2xl font-bold text-gray-900">Customer Reviews</h2>
+            
+            <!-- Review Summary -->
+            <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="text-center">
+                            <p class="text-5xl font-bold text-gray-900">4.5</p>
+                            <div class="flex items-center justify-center mt-2">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star-half-alt text-yellow-400"></i>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-600">Based on 24 reviews</p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 w-12">5 star</span>
+                                <div class="flex-1 mx-4 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 70%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-8">70%</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 w-12">4 star</span>
+                                <div class="flex-1 mx-4 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 20%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-8">20%</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 w-12">3 star</span>
+                                <div class="flex-1 mx-4 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 5%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-8">5%</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 w-12">2 star</span>
+                                <div class="flex-1 mx-4 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 3%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-8">3%</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 w-12">1 star</span>
+                                <div class="flex-1 mx-4 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 2%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-8">2%</span>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">
+                            Write a Review
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Individual Reviews -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Review 1 -->
+                    <div class="border-b border-gray-200 pb-6">
+                        <div class="flex items-start">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+                            <div class="ml-4 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-gray-900">John Doe</h4>
+                                    <p class="text-sm text-gray-500">2 days ago</p>
+                                </div>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                </div>
+                                <p class="mt-3 text-sm text-gray-600">Excellent sound quality and very comfortable to wear for long periods. The noise cancellation works great on flights. Highly recommend!</p>
+                                <div class="mt-4 flex items-center space-x-4">
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-thumbs-up mr-1"></i> Helpful (12)
+                                    </button>
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-comment mr-1"></i> Reply
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 2 -->
+                    <div class="border-b border-gray-200 pb-6">
+                        <div class="flex items-start">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+                            <div class="ml-4 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-gray-900">Sarah Smith</h4>
+                                    <p class="text-sm text-gray-500">1 week ago</p>
+                                </div>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="far fa-star text-yellow-400 text-sm"></i>
+                                </div>
+                                <p class="mt-3 text-sm text-gray-600">Great headphones overall. The battery life is impressive and the build quality feels premium. Only minor issue is they can feel a bit tight after a few hours of use.</p>
+                                <div class="mt-4 flex items-center space-x-4">
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-thumbs-up mr-1"></i> Helpful (8)
+                                    </button>
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-comment mr-1"></i> Reply
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 3 -->
+                    <div class="pb-6">
+                        <div class="flex items-start">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/men/67.jpg" alt="">
+                            <div class="ml-4 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-gray-900">Mike Johnson</h4>
+                                    <p class="text-sm text-gray-500">2 weeks ago</p>
+                                </div>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                </div>
+                                <p class="mt-3 text-sm text-gray-600">Best headphones I've owned. The sound is crystal clear and the ANC is top-notch. Worth every penny!</p>
+                                <div class="mt-4 flex items-center space-x-4">
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-thumbs-up mr-1"></i> Helpful (15)
+                                    </button>
+                                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                                        <i class="far fa-comment mr-1"></i> Reply
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="mt-16">
+            <h2 class="text-2xl font-bold text-gray-900">You May Also Like</h2>
+            <div class="mt-6 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+                <!-- Related Product 1 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60">
+                        <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">
+                            <a href="#">Wireless Earbuds</a>
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">$79.99</p>
+                        <div class="mt-2 flex items-center">
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="far fa-star text-yellow-400 text-xs"></i>
+                            <span class="text-gray-600 ml-1 text-xs">4.3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Product 2 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60">
+                        <img src="https://images.unsplash.com/photo-1545127398-14699f92334b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">
+                            <a href="#">Bluetooth Speaker</a>
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">$59.99</p>
+                        <div class="mt-2 flex items-center">
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star-half-alt text-yellow-400 text-xs"></i>
+                            <span class="text-gray-600 ml-1 text-xs">4.6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Product 3 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60">
+                        <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">
+                            <a href="#">Headphone Case</a>
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">$19.99</p>
+                        <div class="mt-2 flex items-center">
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <span class="text-gray-600 ml-1 text-xs">4.9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Product 4 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">
+                            <a href="#">Audio Cable</a>
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">$14.99</p>
+                        <div class="mt-2 flex items-center">
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                            <i class="far fa-star text-yellow-400 text-xs"></i>
+                            <span class="text-gray-600 ml-1 text-xs">4.1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function productDetail() {
+    return {
+        currentImage: 0,
+        selectedColor: 'black',
+        quantity: 1,
+        addToCart() {
+            alert('Added to cart! Quantity: ' + this.quantity + ', Color: ' + this.selectedColor);
+        }
+    }
+}
+</script>
+{% endblock %}

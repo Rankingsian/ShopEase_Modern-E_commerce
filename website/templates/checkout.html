@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - ShopEase{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ url_for('views.home') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                        <i class="fas fa-home mr-2"></i>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                        <a href="{{ url_for('views.cart') }}" class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2">Cart</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                        <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Checkout</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+        <!-- Progress Steps -->
+        <div class="mb-8" x-data="{ currentStep: 1 }">
+            <div class="flex items-center justify-center">
+                <div class="flex items-center">
+                    <div class="flex items-center text-indigo-600 relative">
+                        <div class="rounded-full transition duration-500 ease-in-out h-12 w-12 py-3 border-2 border-indigo-600 bg-indigo-600 flex items-center justify-center">
+                            <i class="fas fa-check text-white"></i>
+                        </div>
+                        <div class="absolute top-0 -ml-10 text-center mt-16 w-32 text-xs font-medium uppercase text-indigo-600">Shipping</div>
+                    </div>
+                    <div class="flex-auto border-t-2 transition duration-500 ease-in-out border-indigo-600"></div>
+                    <div :class="currentStep >= 2 ? 'text-indigo-600' : 'text-gray-400'" class="flex items-center relative">
+                        <div :class="currentStep >= 2 ? 'border-indigo-600 bg-indigo-600' : 'border-gray-300'" class="rounded-full transition duration-500 ease-in-out h-12 w-12 py-3 border-2 flex items-center justify-center">
+                            <span :class="currentStep >= 2 ? 'text-white' : 'text-gray-600'" class="text-sm font-semibold">2</span>
+                        </div>
+                        <div class="absolute top-0 -ml-10 text-center mt-16 w-32 text-xs font-medium uppercase" :class="currentStep >= 2 ? 'text-indigo-600' : 'text-gray-400'">Payment</div>
+                    </div>
+                    <div :class="currentStep >= 2 ? 'border-indigo-600' : 'border-gray-300'" class="flex-auto border-t-2 transition duration-500 ease-in-out"></div>
+                    <div :class="currentStep >= 3 ? 'text-indigo-600' : 'text-gray-400'" class="flex items-center relative">
+                        <div :class="currentStep >= 3 ? 'border-indigo-600 bg-indigo-600' : 'border-gray-300'" class="rounded-full transition duration-500 ease-in-out h-12 w-12 py-3 border-2 flex items-center justify-center">
+                            <span :class="currentStep >= 3 ? 'text-white' : 'text-gray-600'" class="text-sm font-semibold">3</span>
+                        </div>
+                        <div class="absolute top-0 -ml-10 text-center mt-16 w-32 text-xs font-medium uppercase" :class="currentStep >= 3 ? 'text-indigo-600' : 'text-gray-400'">Review</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:grid lg:grid-cols-12 lg:gap-x-8" x-data="checkoutData()">
+            <!-- Checkout Form -->
+            <div class="lg:col-span-7">
+                <form @submit.prevent="submitOrder()">
+                    <!-- Shipping Information -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <h2 class="text-lg font-medium text-gray-900 mb-6 flex items-center">
+                            <i class="fas fa-shipping-fast mr-2 text-indigo-600"></i>
+                            Shipping Information
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <div>
+                                <label for="first-name" class="block text-sm font-medium text-gray-700">First name</label>
+                                <input type="text" id="first-name" x-model="shipping.firstName" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="last-name" class="block text-sm font-medium text-gray-700">Last name</label>
+                                <input type="text" id="last-name" x-model="shipping.lastName" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="email" class="block text-sm font-medium text-gray-700">Email address</label>
+                                <input type="email" id="email" x-model="shipping.email" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="phone" class="block text-sm font-medium text-gray-700">Phone number</label>
+                                <input type="tel" id="phone" x-model="shipping.phone" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="address" class="block text-sm font-medium text-gray-700">Street address</label>
+                                <input type="text" id="address" x-model="shipping.address" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="city" class="block text-sm font-medium text-gray-700">City</label>
+                                <input type="text" id="city" x-model="shipping.city" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="state" class="block text-sm font-medium text-gray-700">State / Province</label>
+                                <input type="text" id="state" x-model="shipping.state" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="postal-code" class="block text-sm font-medium text-gray-700">Postal code</label>
+                                <input type="text" id="postal-code" x-model="shipping.postalCode" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="country" class="block text-sm font-medium text-gray-700">Country</label>
+                                <select id="country" x-model="shipping.country" required
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select a country</option>
+                                    <option value="US">United States</option>
+                                    <option value="CA">Canada</option>
+                                    <option value="UK">United Kingdom</option>
+                                    <option value="AU">Australia</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Method -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <h2 class="text-lg font-medium text-gray-900 mb-6 flex items-center">
+                            <i class="fas fa-truck mr-2 text-indigo-600"></i>
+                            Shipping Method
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <label class="relative flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="shipping-method" value="standard" x-model="shippingMethod" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 mt-1">
+                                <div class="ml-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="block text-sm font-medium text-gray-900">Standard Shipping</span>
+                                        <span class="text-sm font-medium text-gray-900">Free</span>
+                                    </div>
+                                    <span class="block text-sm text-gray-500">5-7 business days</span>
+                                </div>
+                            </label>
+
+                            <label class="relative flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="shipping-method" value="express" x-model="shippingMethod" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 mt-1">
+                                <div class="ml-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="block text-sm font-medium text-gray-900">Express Shipping</span>
+                                        <span class="text-sm font-medium text-gray-900">$15.00</span>
+                                    </div>
+                                    <span class="block text-sm text-gray-500">2-3 business days</span>
+                                </div>
+                            </label>
+
+                            <label class="relative flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="shipping-method" value="overnight" x-model="shippingMethod" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 mt-1">
+                                <div class="ml-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="block text-sm font-medium text-gray-900">Overnight Shipping</span>
+                                        <span class="text-sm font-medium text-gray-900">$30.00</span>
+                                    </div>
+                                    <span class="block text-sm text-gray-500">1 business day</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <h2 class="text-lg font-medium text-gray-900 mb-6 flex items-center">
+                            <i class="fas fa-credit-card mr-2 text-indigo-600"></i>
+                            Payment Information
+                        </h2>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label for="card-number" class="block text-sm font-medium text-gray-700">Card number</label>
+                                <input type="text" id="card-number" x-model="payment.cardNumber" placeholder="1234 5678 9012 3456" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="card-name" class="block text-sm font-medium text-gray-700">Name on card</label>
+                                <input type="text" id="card-name" x-model="payment.cardName" required
+                                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label for="expiry" class="block text-sm font-medium text-gray-700">Expiry date</label>
+                                    <input type="text" id="expiry" x-model="payment.expiry" placeholder="MM/YY" required
+                                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+
+                                <div>
+                                    <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+                                    <input type="text" id="cvv" x-model="payment.cvv" placeholder="123" required
+                                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input id="save-card" type="checkbox" x-model="payment.saveCard"
+                                       class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <label for="save-card" class="ml-2 block text-sm text-gray-900">
+                                    Save this card for future purchases
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <button type="submit"
+                            class="w-full bg-indigo-600 border border-transparent rounded-md shadow-sm py-3 px-4 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="fas fa-lock mr-2"></i>
+                        Place Order
+                    </button>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-5 mt-8 lg:mt-0">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-24">
+                    <h2 class="text-lg font-medium text-gray-900 mb-6">Order Summary</h2>
+
+                    <!-- Order Items -->
+                    <div class="divide-y divide-gray-200 mb-6">
+                        <template x-for="item in orderItems" :key="item.id">
+                            <div class="py-4 flex">
+                                <div class="flex-shrink-0 w-20 h-20 border border-gray-200 rounded-md overflow-hidden">
+                                    <img :src="item.image" :alt="item.name" class="w-full h-full object-center object-cover">
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <h3 class="text-sm font-medium text-gray-900" x-text="item.name"></h3>
+                                    <p class="mt-1 text-sm text-gray-500">Qty: <span x-text="item.quantity"></span></p>
+                                    <p class="mt-1 text-sm font-medium text-gray-900" x-text="'$' + (item.price * item.quantity).toFixed(2)"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="space-y-3 border-t border-gray-200 pt-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span class="font-medium text-gray-900" x-text="'$' + subtotal.toFixed(2)"></span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Shipping</span>
+                            <span class="font-medium text-gray-900" x-text="shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2)"></span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Tax (10%)</span>
+                            <span class="font-medium text-gray-900" x-text="'$' + tax.toFixed(2)"></span>
+                        </div>
+                        <div class="flex justify-between text-base font-medium border-t border-gray-200 pt-3">
+                            <span class="text-gray-900">Total</span>
+                            <span class="text-gray-900" x-text="'$' + total.toFixed(2)"></span>
+                        </div>
+                    </div>
+
+                    <!-- Security Info -->
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fas fa-shield-alt text-green-500 text-lg mr-2"></i>
+                            <span>Your payment information is secure and encrypted</span>
+                        </div>
+                        <div class="mt-4 flex justify-center space-x-3">
+                            <i class="fab fa-cc-visa text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-mastercard text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-amex text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-paypal text-3xl text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkoutData() {
+    return {
+        shipping: {
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            address: '',
+            city: '',
+            state: '',
+            postalCode: '',
+            country: ''
+        },
+        payment: {
+            cardNumber: '',
+            cardName: '',
+            expiry: '',
+            cvv: '',
+            saveCard: false
+        },
+        shippingMethod: 'standard',
+        orderItems: [
+            {
+                id: 1,
+                name: 'Wireless Headphones Pro',
+                price: 99.99,
+                quantity: 1,
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=60'
+            },
+            {
+                id: 2,
+                name: 'Smart Watch Ultra',
+                price: 199.99,
+                quantity: 1,
+                image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=60'
+            }
+        ],
+        
+        get subtotal() {
+            return this.orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        },
+        
+        get shippingCost() {
+            if (this.shippingMethod === 'express') return 15;
+            if (this.shippingMethod === 'overnight') return 30;
+            return 0;
+        },
+        
+        get tax() {
+            return this.subtotal * 0.1;
+        },
+        
+        get total() {
+            return this.subtotal + this.shippingCost + this.tax;
+        },
+        
+        submitOrder() {
+            alert('Order placed successfully! Total: $' + this.total.toFixed(2));
+            // In a real app, this would submit to the server
+        }
+    }
+}
+</script>
+{% endblock %}

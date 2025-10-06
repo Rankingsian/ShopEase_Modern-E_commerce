@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - ShopEase{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ url_for('views.home') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                        <i class="fas fa-home mr-2"></i>
+                        Home
+                    </a>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                        <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Shopping Cart</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
+
+        <div class="lg:grid lg:grid-cols-12 lg:gap-x-8" x-data="cartData()">
+            <!-- Cart Items -->
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-lg shadow-sm">
+                    <!-- Cart Header -->
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-medium text-gray-900">
+                                <span x-text="items.length"></span> Items in Cart
+                            </h2>
+                            <button @click="clearCart()" class="text-sm text-red-600 hover:text-red-500">
+                                Clear Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cart Items List -->
+                    <div class="divide-y divide-gray-200">
+                        <template x-for="(item, index) in items" :key="index">
+                            <div class="p-6 flex">
+                                <!-- Product Image -->
+                                <div class="flex-shrink-0 w-24 h-24 border border-gray-200 rounded-md overflow-hidden">
+                                    <img :src="item.image" :alt="item.name" class="w-full h-full object-center object-cover">
+                                </div>
+
+                                <!-- Product Details -->
+                                <div class="ml-6 flex-1 flex flex-col">
+                                    <div class="flex">
+                                        <div class="flex-1">
+                                            <h3 class="text-base font-medium text-gray-900">
+                                                <a :href="'/product/' + item.id" x-text="item.name"></a>
+                                            </h3>
+                                            <p class="mt-1 text-sm text-gray-500" x-text="item.category"></p>
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                <span>Color: </span><span x-text="item.color"></span>
+                                            </p>
+                                        </div>
+                                        <p class="ml-4 text-base font-medium text-gray-900" x-text="'$' + item.price.toFixed(2)"></p>
+                                    </div>
+
+                                    <div class="flex-1 flex items-end justify-between pt-4">
+                                        <!-- Quantity Selector -->
+                                        <div class="flex items-center space-x-3">
+                                            <label class="text-sm text-gray-700">Qty:</label>
+                                            <div class="flex items-center border border-gray-300 rounded-md">
+                                                <button @click="updateQuantity(index, item.quantity - 1)" 
+                                                        class="px-3 py-1 hover:bg-gray-100">
+                                                    <i class="fas fa-minus text-xs"></i>
+                                                </button>
+                                                <input type="number" 
+                                                       x-model="item.quantity" 
+                                                       @change="updateQuantity(index, item.quantity)"
+                                                       min="1" 
+                                                       class="w-16 text-center border-0 focus:ring-0 py-1">
+                                                <button @click="updateQuantity(index, item.quantity + 1)" 
+                                                        class="px-3 py-1 hover:bg-gray-100">
+                                                    <i class="fas fa-plus text-xs"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Remove Button -->
+                                        <button @click="removeItem(index)" 
+                                                class="text-sm font-medium text-red-600 hover:text-red-500">
+                                            <i class="far fa-trash-alt mr-1"></i>
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Empty Cart Message -->
+                        <div x-show="items.length === 0" class="p-12 text-center">
+                            <i class="fas fa-shopping-cart text-gray-300 text-6xl mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Your cart is empty</h3>
+                            <p class="text-gray-500 mb-6">Add some products to get started!</p>
+                            <a href="{{ url_for('views.products') }}" 
+                               class="inline-block bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700">
+                                Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue Shopping -->
+                <div class="mt-6" x-show="items.length > 0">
+                    <a href="{{ url_for('views.products') }}" 
+                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-4 mt-8 lg:mt-0" x-show="items.length > 0">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-24">
+                    <h2 class="text-lg font-medium text-gray-900 mb-6">Order Summary</h2>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span class="font-medium text-gray-900" x-text="'$' + subtotal.toFixed(2)"></span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Shipping</span>
+                            <span class="font-medium text-gray-900" x-text="shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)"></span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Tax (10%)</span>
+                            <span class="font-medium text-gray-900" x-text="'$' + tax.toFixed(2)"></span>
+                        </div>
+
+                        <!-- Promo Code -->
+                        <div class="pt-4 border-t border-gray-200">
+                            <div class="flex space-x-2">
+                                <input type="text" 
+                                       x-model="promoCode"
+                                       placeholder="Promo code" 
+                                       class="flex-1 border border-gray-300 rounded-md px-4 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                <button @click="applyPromo()" 
+                                        class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-300">
+                                    Apply
+                                </button>
+                            </div>
+                            <p x-show="discount > 0" class="mt-2 text-sm text-green-600">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Promo code applied! You saved $<span x-text="discount.toFixed(2)"></span>
+                            </p>
+                        </div>
+
+                        <!-- Total -->
+                        <div class="pt-4 border-t border-gray-200">
+                            <div class="flex justify-between">
+                                <span class="text-base font-medium text-gray-900">Total</span>
+                                <span class="text-2xl font-bold text-gray-900" x-text="'$' + total.toFixed(2)"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Button -->
+                    <a href="{{ url_for('views.checkout') }}" 
+                       class="mt-6 w-full bg-indigo-600 border border-transparent rounded-md shadow-sm py-3 px-4 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 flex items-center justify-center">
+                        <i class="fas fa-lock mr-2"></i>
+                        Proceed to Checkout
+                    </a>
+
+                    <!-- Payment Methods -->
+                    <div class="mt-6 text-center">
+                        <p class="text-xs text-gray-500 mb-2">We accept</p>
+                        <div class="flex justify-center space-x-3">
+                            <i class="fab fa-cc-visa text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-mastercard text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-amex text-3xl text-gray-400"></i>
+                            <i class="fab fa-cc-paypal text-3xl text-gray-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Security Badge -->
+                    <div class="mt-6 flex items-center justify-center text-sm text-gray-500">
+                        <i class="fas fa-shield-alt text-green-500 mr-2"></i>
+                        <span>Secure Checkout</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Products -->
+        <div class="mt-16" x-show="items.length > 0">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">You May Also Like</h2>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <!-- Recommended Product 1 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full h-48 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75">
+                        <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">Designer Sunglasses</h3>
+                        <p class="mt-1 text-sm text-gray-500">$149.99</p>
+                    </div>
+                </div>
+
+                <!-- Recommended Product 2 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full h-48 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75">
+                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">Smart Watch Pro</h3>
+                        <p class="mt-1 text-sm text-gray-500">$199.99</p>
+                    </div>
+                </div>
+
+                <!-- Recommended Product 3 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full h-48 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75">
+                        <img src="https://images.unsplash.com/photo-1491553895911-0055ec640218?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">Running Shoes</h3>
+                        <p class="mt-1 text-sm text-gray-500">$79.99</p>
+                    </div>
+                </div>
+
+                <!-- Recommended Product 4 -->
+                <div class="group relative bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div class="w-full h-48 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75">
+                        <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+                             alt="Product" class="w-full h-full object-center object-cover">
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-900">Luxury Perfume</h3>
+                        <p class="mt-1 text-sm text-gray-500">$89.99</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function cartData() {
+    return {
+        items: [
+            {
+                id: 1,
+                name: 'Wireless Headphones Pro',
+                category: 'Electronics',
+                color: 'Black',
+                price: 99.99,
+                quantity: 1,
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=60'
+            },
+            {
+                id: 2,
+                name: 'Smart Watch Ultra',
+                category: 'Wearables',
+                color: 'Silver',
+                price: 199.99,
+                quantity: 1,
+                image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=60'
+            }
+        ],
+        promoCode: '',
+        discount: 0,
+        
+        get subtotal() {
+            return this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        },
+        
+        get shipping() {
+            return this.subtotal > 50 ? 0 : 10;
+        },
+        
+        get tax() {
+            return this.subtotal * 0.1;
+        },
+        
+        get total() {
+            return this.subtotal + this.shipping + this.tax - this.discount;
+        },
+        
+        updateQuantity(index, newQuantity) {
+            if (newQuantity < 1) return;
+            this.items[index].quantity = parseInt(newQuantity);
+        },
+        
+        removeItem(index) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                this.items.splice(index, 1);
+            }
+        },
+        
+        clearCart() {
+            if (confirm('Are you sure you want to clear your cart?')) {
+                this.items = [];
+                this.discount = 0;
+                this.promoCode = '';
+            }
+        },
+        
+        applyPromo() {
+            if (this.promoCode.toUpperCase() === 'SAVE10') {
+                this.discount = this.subtotal * 0.1;
+                alert('Promo code applied! You saved $' + this.discount.toFixed(2));
+            } else {
+                alert('Invalid promo code');
+                this.discount = 0;
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
